@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مدرب 51 يوم — v4.5</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <header class="wrap topbar">
+    <div class="top-left">
+      <h1>مدرب 51 يوم</h1>
+      <div id="subtitle" class="sub">PWA + ربط اختصارات صحتي (إدخال تلقائي)</div>
+    </div>
+    <div class="top-right">
+      <button id="themeToggle" class="btn ghost" title="تبديل السمة">🌗 السمة</button>
+      <button id="exportBtn" class="btn ghost" title="تصدير البيانات">⬇️ تصدير</button>
+      <label class="btn ghost filelabel" title="استيراد البيانات">
+        ⬆️ استيراد <input id="importFile" type="file" accept="application/json">
+      </label>
+    </div>
+  </header>
+
+  <nav class="wrap tabs" role="tablist" aria-label="التبويبات">
+    <button class="tab is-active" data-view="today" role="tab" aria-selected="true">اليوم</button>
+    <button class="tab" data-view="plan" role="tab" aria-selected="false">الجدول</button>
+    <button class="tab" data-view="weight" role="tab" aria-selected="false">الوزن</button>
+    <button class="tab" data-view="settings" role="tab" aria-selected="false">الإعدادات</button>
+  </nav>
+
+  <main class="wrap">
+    <section class="view is-active" id="view-today">
+      <div class="card hero">
+        <div>
+          <div class="hero-title">اليوم</div>
+          <div id="todayDate" class="muted"></div>
+        </div>
+        <div class="hero-badges">
+          <span id="fastStatus" class="chip"></span>
+          <span id="todayWorkout" class="chip"></span>
+          <span id="progressBadge" class="chip good">0%</span>
+          <span id="streakBadge" class="chip">🔥 0</span>
+          <span id="achBadge" class="chip">🏅 0</span>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2>إنجاز اليوم (المهام)</h2>
+          <canvas id="dayRing" width="160" height="160" class="ring"></canvas>
+        </div>
+        <div class="card">
+          <h2>هدف الحركة اليومي (سعرات)</h2>
+          <canvas id="moveDayRing" width="160" height="160" class="ring"></canvas>
+          <div class="row">
+            <input type="number" id="moveToday" step="1" placeholder="سعرات محروقة اليوم">
+            <button id="saveMoveToday" class="btn">حفظ</button>
+          </div>
+          <div class="muted sm" id="moveTodayText"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>نافذة الأكل 20/4</h2>
+        <div class="timer">
+          <div>
+            <div class="label">حتى بداية الأكل</div>
+            <div id="untilStart" class="time">--:--:--</div>
+          </div>
+          <div>
+            <div class="label">حتى نهاية الأكل</div>
+            <div id="untilEnd" class="time">--:--:--</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>مهام اليوم</h2>
+        <div id="coachTip" class="coach"></div>
+        <div id="tasks" class="list"></div>
+        <div class="row end-row">
+          <button id="endDay" class="btn primary">أنهي اليوم</button>
+        </div>
+        <div id="endNote" class="muted sm"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-plan">
+      <div class="grid">
+        <div class="card">
+          <h2>نسبة إنجاز الخطة (51 يوم)</h2>
+          <canvas id="planRing" width="160" height="160" class="ring"></canvas>
+        </div>
+        <div class="card">
+          <h2>هدف الحركة الأسبوعي (سعرات)</h2>
+          <canvas id="moveWeekRing" width="160" height="160" class="ring"></canvas>
+          <div class="muted sm" id="moveWeekText"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>الجدول الكامل</h2>
+        <div id="planTable" class="table"></div>
+      </div>
+      <div class="card">
+        <h2>مجموع السعرات المحروقة وملخص الأسبوع</h2>
+        <div class="stats">
+          <div class="stat"><div class="k">هذا الأسبوع</div><div class="v" id="sumWeek">0</div></div>
+          <div class="stat"><div class="k">منذ بداية الخطة</div><div class="v" id="sumJourney">0</div></div>
+          <div class="stat"><div class="k">أفضل سلسلة أيام متتالية</div><div class="v" id="bestStreak">0</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-weight">
+      <div class="grid">
+        <div class="card">
+          <h2>نسبة إنجاز الوزن</h2>
+          <canvas id="weightRing" width="160" height="160" class="ring"></canvas>
+          <div class="row">
+            <input type="number" id="weightInput" step="0.1" placeholder="وزن اليوم (كغ)" value="109">
+            <button id="addWeight" class="btn">حفظ</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>تتبع الوزن (فعلي مقابل المتوقع)</h2>
+          <div class="muted sm">الخط الأصفر: منحنى توقع ذكي.</div>
+          <canvas id="weightChart" width="900" height="360" class="chart" aria-label="رسم بياني للوزن"></canvas>
+          <div class="legend">
+            <span class="dot actual"></span> الفعلي
+            <span class="dot expected"></span> المتوقع
+          </div>
+          <div id="weightStats" class="muted"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-settings">
+      <div class="card">
+        <h2>الإعدادات</h2>
+        <div class="grid">
+          <div class="row"><label>بداية نافذة الأكل</label><input type="time" id="eatStart" value="16:00"></div>
+          <div class="row"><label>نهاية نافذة الأكل</label><input type="time" id="eatEnd" value="20:00"></div>
+          <div class="row"><label>بداية الخطة</label><input type="date" id="startDate" value="2025-08-15"></div>
+          <div class="row"><label>نهاية الخطة</label><input type="date" id="endDate" value="2025-10-05"></div>
+          <div class="row"><label>الوزن الابتدائي</label><input type="number" id="startWeight" step="0.1" value="119"></div>
+          <div class="row"><label>الوزن المستهدف</label><input type="number" id="targetWeight" step="0.1" value="105.5"></div>
+          <div class="row"><label>هدف الحركة اليومي (سعرات)</label><input type="number" id="moveDailyGoal" step="1" value="600"></div>
+          <div class="row"><label>هدف الحركة الأسبوعي (سعرات)</label><input type="number" id="moveWeeklyGoal" step="1" value="4200"></div>
+        </div>
+        <div class="row">
+          <button id="buildPlan" class="btn">إنشاء/تحديث الجدول</button>
+          <button id="saveWindow" class="btn ghost">حفظ الإعدادات</button>
+        </div>
+        <div class="muted sm">يتم الحفظ تلقائيًا في المتصفح.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot muted sm">
+    v4.5 — PWA + جسر اختصارات صحتي.
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>
